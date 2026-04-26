@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mala Traza | Urban Clothing</title>
+    <style>
+        /* Paleta Tropical Madriguera - verde oscuro con bordes negros */
+        body {
+            background-color: #000000; /* Fondo negro sólido */
+            color: #dbe8d7; /* Beige verdoso claro para texto */
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            cursor: url('pipa.png'), auto; /* Cursor personalizado con icono de pipa */
+        }
+
+        .madriguera-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr); /* 3 columnas */
+            grid-auto-rows: 200px;
+            gap: 15px; /* Separación entre cuadros */
+            padding: 20px;
+            max-width: 900px;
+            margin: auto;
+        }
+
+        .card {
+            background-color: #17392d; /* Verde oscuro más suave */
+            border-radius: 25px; /* Bordes redondos como la imagen */
+            padding: 20px;
+            border: 1px solid #000; /* Borde negro definido */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            transition: all 0.5s ease; /* Suavizado de transiciones */
+            animation: fadeIn 1s ease-in-out; /* Fade-in al cargar */
+            color: #dbe8d7; /* Texto verdoso claro */
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card.info {
+            background-image: url('info.png'); /* Imagen para la info */
+            background-size: cover;
+            background-position: center;
+        }
+
+        .card.stats {
+            background-image: url('stats.png'); /* Imagen para stats */
+            background-size: cover;
+            background-position: center;
+        }
+
+        .card.shop {
+            background-image: url('shop.png'); /* Imagen para shop */
+            background-size: cover;
+            background-position: center;
+        }
+
+        .card.news {
+            background-image: url('news.png'); /* Imagen para novedades */
+            background-size: cover;
+            background-position: center;
+        }
+
+        .card.contact {
+            background-image: url('contact.png'); /* Imagen para contacto */
+            background-size: cover;
+            background-position: center;
+        }
+
+        /* Overlay para las cards con imagen */
+        .card.info::before,
+        .card.stats::before,
+        .card.shop::before,
+        .card.news::before,
+        .card.contact::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.55); /* Overlay negro suave para texto */
+            z-index: 1;
+        }
+
+        .card h3, .card p, .card button {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* El cuadro grande (Hero) */
+        .hero {
+            grid-column: span 2;
+            grid-row: span 2;
+            background-image: url('hero-image.jpg'); /* Cambia 'hero-image.jpg' por el nombre de tu imagen */
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.45); /* Overlay oscuro para texto */
+            z-index: 1;
+        }
+
+        .hero h1, .hero .btn, .hero #clickCount {
+            position: relative;
+            z-index: 2;
+        }
+
+        .btn {
+            background-color: #7a9c83; /* Verde más suave */
+            color: #0b3326; /* Texto oscuro para contraste */
+            border: 1px solid #000; /* Bordes negros definidos */
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: url('pipa.png'), pointer; /* Cursor personalizado en botones */
+            transition: all 0.3s ease; /* Suavizado */
+        }
+
+        .selection-row {
+            display: flex;
+            gap: 20px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            margin-top: 20px;
+            scroll-snap-type: x mandatory;
+            justify-content: center;
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none; /* IE and Edge */
+        }
+
+        .selection-row::-webkit-scrollbar {
+            display: none; /* Chrome, Safari, Opera */
+        }
+
+        .selection-card {
+            min-width: 320px;
+            flex: 0 0 320px;
+            background-color: #162b24;
+            border: 1px solid #000;
+            border-radius: 24px;
+            padding: 22px;
+            text-align: center;
+            min-height: 420px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            scroll-snap-align: start;
+            box-shadow: 0 16px 45px rgba(0, 0, 0, 0.25);
+        }
+
+        .selection-card h5 {
+            color: #94b293;
+            margin-bottom: 18px;
+            font-size: 1.05rem;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+        }
+
+        .selection-card .form-select,
+        .payment-options .btn {
+            border: 1px solid #000;
+            background-color: #7a9c83;
+            color: #0b3326;
+            border-radius: 50px;
+            padding: 12px 18px;
+            font-weight: bold;
+            outline: none;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .selection-card .form-select:hover,
+        .selection-card .form-select:focus {
+            box-shadow: 0 0 0 3px rgba(122, 156, 131, 0.2);
+        }
+
+        .selection-card .size-slider,
+        .selection-card .design-options {
+            margin: 20px 0;
+            background-color: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 14px;
+            display: grid;
+            gap: 14px;
+        }
+
+        .selection-card .design-options {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .selection-card .design-options img {
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+            border-radius: 18px;
+            border: 1px solid rgba(0, 0, 0, 0.35);
+        }
+
+        .selection-card .size-slider img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 18px;
+            transition: opacity 0.5s ease;
+        }
+
+        .selection-card p {
+            color: #dbe8d7;
+        }
+
+        .custom-modal {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.75);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+            z-index: 1000;
+        }
+
+        .custom-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .custom-modal-content {
+            background-color: #112a21;
+            border: 1px solid #000;
+            border-radius: 20px;
+            padding: 24px;
+            width: min(420px, calc(100% - 32px));
+            text-align: center;
+            box-shadow: 0 16px 50px rgba(0, 0, 0, 0.35);
+        }
+
+        .custom-modal-close {
+            position: absolute;
+            top: 18px;
+            right: 18px;
+            background: transparent;
+            border: none;
+            color: #dbe8d7;
+            font-size: 1.3rem;
+            cursor: pointer;
+        }
+
+        .custom-modal-body {
+            display: grid;
+            gap: 14px;
+            margin-top: 18px;
+        }
+
+        .custom-modal p {
+            color: #dbe8d7;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 767px) {
+            .madriguera-grid {
+                grid-template-columns: 1fr; /* 1 columna en móvil */
+                gap: 10px;
+            }
+            .hero {
+                grid-column: span 1; /* Hero ocupa 1 columna en móvil */
+                grid-row: span 1;
+            }
+            .hero h1 {
+                font-size: 2rem;
+            }
+            .selection-row {
+                gap: 14px;
+                padding-left: 16px;
+                padding-right: 16px;
+            }
+            .selection-card {
+                min-width: 280px;
+                flex: 0 0 280px;
+                height: auto;
+                padding: 18px;
+            }
+            .selection-card img {
+                height: 180px;
+            }
+            .selection-card .form-select,
+            .payment-options .btn,
+            .custom-modal .btn {
+                font-size: 0.95rem;
+            }
+            .payment-options {
+                margin: 18px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="madriguera-grid">
+        <div class="card hero">
+            <h1>MALA TRAZA</h1>
+            <button class="btn" id="dropBtn">Píllate el Drop</button>
+            <p id="clickCount" style="margin-top: 10px; font-size: 0.9rem;">Clics en el drop: 0</p>
+        </div>
+        <div class="card info">
+            <h3>¿Qué es Tío Pelo?</h3>
+            <p>El jefe de la zona.</p>
+        </div>
+        <div class="card stats">
+            <p>Envíos a toda Vzla 🇻🇪</p>
+        </div>
+        <div class="card shop">
+            <h3>Tienda</h3>
+            <button class="btn" id="shopBtn">Ir a la Tienda</button>
+        </div>
+        <!-- Nuevas cards para más contenido -->
+        <div class="card news">
+            <h3>Novedades</h3>
+            <p>Sigue nuestras redes para drops exclusivos.</p>
+        </div>
+        <div class="card contact">
+            <h3>Contacto</h3>
+            <p>somosmalatraza@gmail.com</p>
+            <p>@somosmalatraza</p>
+        </div>
+    </div>
+
+    <!-- Sección de Tienda -->
+    <section id="tienda" style="padding: 60px 0; background-color: #000000;">
+        <div class="container">
+            <h2 style="color: #7ca082; text-align: center; margin-bottom: 40px;">Tienda</h2>
+            <div class="selection-row">
+                <!-- Primer recuadro: Elegir Talla -->
+                <div class="selection-card">
+                    <h5>Elige tu Talla</h5>
+                    <div class="size-slider">
+                        <img src="size-s.png" alt="Talla S">
+                        <!-- Aquí puedes agregar más imágenes para slider -->
+                    </div>
+                    <select class="form-select" style="background-color: #203f33; color: #dbe8d7; border: 1px solid #000;">
+                        <option>S</option>
+                        <option>M</option>
+                        <option>L</option>
+                        <option>XL</option>
+                    </select>
+                </div>
+                <!-- Segundo recuadro: Elegir Diseño -->
+                <div class="selection-card">
+                    <h5>Elige tu Diseño</h5>
+                    <div class="design-options" style="margin: 20px 0;">
+                        <img src="design1.png" alt="Diseño 1">
+                        <img src="design2.png" alt="Diseño 2">
+                    </div>
+                    <select class="form-select" style="background-color: #203f33; color: #dbe8d7; border: 1px solid #000;">
+                        <option>Diseño personalizado</option>
+                        <option>Drop Disponible</option>
+                    </select>
+                </div>
+                <!-- Tercer recuadro: Conectar vía -->
+                <div class="selection-card">
+                    <h5>Conectar vía</h5>
+                    <p style="color: #dbe8d7; margin-bottom: 18px;">Contacta al equipo para pedir tu drop o aclarar dudas.</p>
+                    <button class="btn" id="connectBtn" style="width: 100%;">Abrir contacto</button>
+                </div>
+                <!-- Cuarto recuadro: Métodos de Pago -->
+                <div class="selection-card">
+                    <h5>Métodos de Pago</h5>
+                    <p style="color: #ffffff; margin: 0 0 14px 0;">Pago Movil (BCV)</p>
+                    <p style="color: #ffffff; margin: 0 0 14px 0;">Efectivo</p>
+                    <p style="color: #ffffff; margin: 0 0 14px 0;">Zelle</p>
+                    <p style="color: #ffffff; font-size: 0.95rem; margin: 0;">Y hasta con Morocotas 😈</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modal de Contacto personalizado -->
+    <div class="custom-modal" id="contactModal">
+        <div class="custom-modal-content">
+            <button class="custom-modal-close" id="closeContactModal" aria-label="Cerrar">×</button>
+            <h5 style="color: #94b293; margin-bottom: 10px;">Contactar vía:</h5>
+            <p>Elige tu plataforma preferida para conectar con el equipo.</p>
+            <div class="custom-modal-body">
+                <button class="btn contact-option" data-contact="whatsapp" style="width: 100%;">WhatsApp</button>
+                <button class="btn contact-option" data-contact="instagram" style="width: 100%;">Instagram</button>
+            </div>
+        </div>
+    </div>
+    <footer style="background-color: #0a2f22; color: #dbe8d7; text-align: center; padding: 20px; margin-top: 20px; border-top: 1px solid #000;">
+        <p>&copy; Mala Traza 2000</p>
+        <p>Síguenos: <a href="https://www.instagram.com/somosmalatraza/" style="color: #8ca78c;" target="_blank">Instagram</a></p>
+    </footer>
+
+    <script>
+        // Contador de clics para el botón del drop
+        let clickCount = 0;
+        const dropBtn = document.getElementById('dropBtn');
+        const clickCountDisplay = document.getElementById('clickCount');
+
+        dropBtn.addEventListener('click', () => {
+            clickCount++;
+            clickCountDisplay.textContent = `Clics en el drop: ${clickCount}`;
+            alert('¡Drop pillado! Pronto recibirás más info. 🦡');
+        });
+
+        // Botón de la tienda
+        const shopBtn = document.getElementById('shopBtn');
+        shopBtn.addEventListener('click', () => {
+            document.getElementById('tienda').scrollIntoView({ behavior: 'smooth' });
+        });
+
+        // Selección de pago y contacto
+        const contactModal = document.getElementById('contactModal');
+        const closeContactModal = document.getElementById('closeContactModal');
+
+        const openContactModal = () => {
+            if (contactModal) contactModal.classList.add('active');
+        };
+
+        const hideContactModal = () => {
+            if (contactModal) contactModal.classList.remove('active');
+        };
+
+        const paymentBtns = document.querySelectorAll('.payment-btn');
+        paymentBtns.forEach(btn => {
+            btn.addEventListener('click', openContactModal);
+        });
+
+        const connectBtn = document.getElementById('connectBtn');
+        if (connectBtn) {
+            connectBtn.addEventListener('click', openContactModal);
+        }
+
+        if (closeContactModal) {
+            closeContactModal.addEventListener('click', hideContactModal);
+        }
+
+        if (contactModal) {
+            contactModal.addEventListener('click', (event) => {
+                if (event.target === contactModal) {
+                    hideContactModal();
+                }
+            });
+        }
+
+        // Opciones de contacto
+        const contactOptions = document.querySelectorAll('.contact-option');
+        contactOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                const contact = option.dataset.contact;
+                let url = '';
+                if (contact === 'whatsapp') {
+                    // Reemplaza con tu número real
+                    url = 'https://wa.me/58424344771?text=Hola, quiero hacer un pedido. Talla: [seleccionada], Diseño: [seleccionado], Pago: [método]';
+                } else if (contact === 'instagram') {
+                    url = 'https://www.instagram.com/somosmalatraza/';
+                }
+                window.open(url, '_blank');
+                hideContactModal();
+            });
+        });
+
+        // Animación extra en hover para las cards
+        const cards = document.querySelectorAll('.card');
+        cards.forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                card.style.transform = 'scale(1.05)';
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'scale(1)';
+            });
+        });
+
+        // Contenido dinámico: Cambiar texto en la card de news cada 5 segundos
+        const newsTexts = [
+            'Sigue nuestro canal de WhatsApp para avances y más.'
+        ];
+        let textIndex = 0;
+        const newsP = document.querySelector('.card.news p');
+        setInterval(() => {
+            textIndex = (textIndex + 1) % newsTexts.length;
+            newsP.textContent = newsTexts[textIndex];
+        }, 5000);
+    </script>
+</body>
+</html>
